@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Libro de Nuestro Amor</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    :root {
+      --beige: #f5eee6;
+      --rosa-suave: #f8e2e7;
+      --rosa-oscuro: #d8a1b6;
+      --dorado: #d4af37;
+      --vino: #8b4513;
+      --marron-claro: #a67c52;
+      --gris-oscuro: #3d3d3d;
+      --sombra: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Georgia', serif;
+      background: linear-gradient(135deg, #ffd6e0 0%, #fffaf0 100%);
+      color: var(--vino);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      touch-action: manipulation;
+      overflow-x: hidden;
+    }
+
+    .book-container {
+      width: 100%;
+      max-width: 500px;
+      height: 85vh;
+      perspective: 1500px;
+      margin: 2rem auto;
+      position: relative;
+    }
+
+    .book {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.5s;
+    }
+
+    .page {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      background: var(--beige);
+      border-radius: 8px;
+      box-shadow: var(--sombra);
+      padding: 2rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      backface-visibility: hidden;
+      transform-origin: left center;
+      transition: transform 0.5s ease-in-out, z-index 0.5s;
+      z-index: 1;
+      border: 1px solid var(--marron-claro);
+    }
+
+    .page:nth-child(even) {
+      border-left: 2px solid var(--dorado);
+    }
+
+    .page:nth-child(odd) {
+      border-right: 2px solid var(--dorado);
+    }
+
+    .page-front {
+      transform: rotateY(-180deg);
+      z-index: 2;
+    }
+
+    .page.active {
+      transform: rotateY(0deg);
+      z-index: 3;
+    }
+
+    .page.flipped {
+      transform: rotateY(-180deg);
+      z-index: 3;
+    }
+
+    .page-content {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    .header::after {
+      content: '';
+      display: block;
+      width: 60px;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--dorado), transparent);
+      margin: 0.5rem auto;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.8rem;
+      color: var(--vino);
+      margin-bottom: 0.5rem;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      color: var(--rosa-oscuro);
+      margin-bottom: 1rem;
+    }
+
+    .decoration {
+      text-align: center;
+      margin: 1rem 0;
+    }
+
+    .heart {
+      color: var(--rosa-oscuro);
+      font-size: 1.8rem;
+      margin: 0 0.5rem;
+      display: inline-block;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.1);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .message-box {
+      background: linear-gradient(to right, rgba(255, 214, 224, 0.3), rgba(248, 226, 231, 0.3));
+      border-left: 3px solid var(--dorado);
+      padding: 1.2rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      position: relative;
+      flex-grow: 1;
+    }
+
+    .message-box:before {
+      content: """“";
+      font-size: 3rem;
+      color: var(--dorado);
+      position: absolute;
+      top: -10px;
+      left: 10px;
+      opacity: 0.3;
+    }
+
+    .photo-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .photo-frame {
+      width: 100%;
+      padding-bottom: 100%;
+      position: relative;
+      border: 6px solid white;
+      border-radius: 4px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      background: #f8f9fa;
+    }
+
+    .photo-frame img {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--rosa-oscuro);
+      border-radius: 8px;
+      background-color: rgba(255, 255, 255, 0.8);
+      font-family: 'Georgia', serif;
+      font-size: 0.9rem;
+      margin-top: 1rem;
+      min-height: 100px;
+      resize: none;
+    }
+
+    .btn {
+      background: linear-gradient(to right, var(--rosa-oscuro), var(--vino));
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-family: 'Georgia', serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: block;
+      width: 100%;
+      margin: 1rem 0;
+      transition: transform 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .page-nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1rem;
+      padding: 0.5rem 0;
+    }
+
+    .page-btn {
+      background: transparent;
+      border: 1px solid var(--vino);
+      color: var(--vino);
+      padding: 8px 16px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-family: 'Georgia', serif;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .page-number {
+      text-align: center;
+      font-style: italic;
+      color: var(--marron-claro);
+    }
+
+    .book-spine {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 15px;
+      height: 100%;
+      background: linear-gradient(to right, var(--vino), var(--marron-claro));
+      border-radius: 8px 0 0 8px;
+      box-shadow: inset -2px 0 5px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Portada con imágenes */
+    .cover {
+      background: linear-gradient(135deg, var(--vino) 0%, var(--marron-claro) 100%);
+      color: gold;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 2rem;
+      z-index: 10;
+      overflow-y: auto;
+    }
+
+    .cover h1 {
+      color: gold;
+      font-size: 2.2rem;
+      margin-bottom: 1rem;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .cover p {
+      color: var(--beige);
+      font-style: italic;
+      margin-bottom: 2rem;
+    }
+
+    .cover .cover-photos {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-height: 200px;
+      overflow-y: auto;
+      width: 100%;
+    }
+
+    .cover .cover-photo {
+      flex: 1 1 45%;
+      max-width: 45%;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+      border: 3px solid gold;
+      max-height: 180px;
+    }
+
+    .cover .cover-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .open-book-btn {
+      background: gold;
+      color: var(--vino);
+      border: none;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-family: 'Georgia', serif;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 1rem;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      width: 60%;
+      max-width: 250px;
+      transition: background-color 0.3s;
+    }
+
+    .open-book-btn:hover {
+      background-color: #c9a72f;
+    }
+
+    @media (max-width: 768px) {
+      .book-container {
+        height: 80vh;
+        margin: 1rem auto;
+      }
+
+      .page {
+        padding: 1.5rem;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+      }
+
+      h2 {
+        font-size: 1.2rem;
+      }
+
+      .photo-section {
+        grid-template-columns: 1fr;
+      }
+
+      .cover .cover-photos {
+        max-height: 150px;
+      }
+
+      .cover .cover-photo {
+        max-width: 48%;
+        max-height: 140px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="book-container">
+    <div class="book">
+      <!-- Portada -->
+      <div class="page cover active">
+        <div class="book-spine"></div>
+        <div class="page-content">
+          <h1>“Solo tú, ojitos lindos”</h1>
+          <div class="cover-photos">
+            <div class="cover-photo">
+              <img src="Imagen de WhatsApp 2025-09-13 a las 12.52.53_5268019b.jpg" alt="Foto romántica 1" />
+            </div>
+            <div class="cover-photo">
+              <img src="Imagen de WhatsApp 2025-09-13 a las 12.52.55_832c92e3.jpg" alt="Foto romántica 2" />
+            </div>
+            <div class="cover-photo">
+              <img src="Imagen de WhatsApp 2025-09-13 a las 12.52.55_05559300.jpg" alt="Foto romántica 3" />
+            </div>
+            <div class="cover-photo">
+              <img src="Imagen de WhatsApp 2025-09-13 a las 12.52.56_7373e136.jpg" alt="Foto romántica 4" />
+            </div>
+          </div>
+          <h2>Suspiros de un destino pendiente</h2>
+          <button class="open-book-btn" onclick="openBook()">Abrir Libro</button>
+        </div>
+      </div>
+
+      <!-- Página 1 -->
+      <div class="page">
+        <div class="page-content">
+          <div class="header">
+            <h2>Una mirada que hipnotiza</h2>
+            <div class="decoration">
+              <i class="fas fa-heart heart"></i>
+              <i class="fas fa-heart heart"></i>
+              <i class="fas fa-heart heart"></i>
+            </div>
+          </div>
+          <div class="photo-section">
+            <div class="photo-frame">
+              <img src="IMG-20250714-WA0028.jpg" alt=" " />
+            </div>
+            <div class="photo-frame">
+              <img src="IMG-20250714-WA0029.jpg" alt="" />
+            </div>
+            <div class="photo-frame">
+              <img src="IMG-20250714-WA0030.jpg" alt="" />
+            </div>
+            <div class="photo-frame">
+              <img src="IMG-20250714-WA0037.jpg" alt="" />
+            </div>
+          </div>
+          <div class="message-box">
+            <p>✨ “En cada imagen, su mirada guarda un secreto: la ternura de un instante eterno y la intensidad de un sentimiento que no necesita palabras. Esos ojos, profundos y brillantes, son la chispa que convierte cada gesto en poesía y cada sonrisa en promesa.”</p>
+          </div>
+          <div class="page-nav">
+            <button class="page-btn" onclick="prevPage()"><i class="fas fa-arrow-left"></i> Anterior</button>
+            <div class="page-number">Página 1</div>
+            <button class="page-btn" onclick="nextPage()">Siguiente <i class="fas fa-arrow-right"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Página 2 -->
+      <div class="page">
+        <div class="page-content">
+          <div class="header">
+            <h2>El secreto está en tu sonrisa</h2>
+            <div class="decoration">
+              <i class="fas fa-heart heart"></i>
+              <i class="fas fa-heart heart"></i>
+              <i class="fas fa-heart heart"></i>
+            </div>
+          </div>
+          <div class="photo-section">
+            <div class="photo-frame">
+              <img src="IMG-20250714-WA0033.jpg" alt="Aniversario" />
+            </div>
+            <div class="photo-frame">
+              <img src="IMG-20250714-WA0044.jpg" alt="Navidad juntos" />
+            </div>
+            <div class="photo-frame">
+              <img src="IMG-20250714-WA0047.jpg" alt="Verano romántico" />
+            </div>
+            <div class="photo-frame">
+              <img src="IMG-20250714-WA0042.jpg" alt="Noche especial" />
+            </div>
+          </div>
+          <div class="message-box">
+            <p>✨ “Su sonrisa ilumina cada fotografía con una luz única, capaz de desarmar cualquier tristeza y convertir un instante común en algo inolvidable. Es una sonrisa que no solo adorna su rostro, sino que revela la alegría y la magia que lleva dentro, haciendo que cada imagen respire vida y ternura.”</p>
+          </div>
+          <div class="page-nav">
+            <button class="page-btn" onclick="prevPage()"><i class="fas fa-arrow-left"></i> Anterior</button>
+            <div class="page-number">Página 2</div>
+            <button class="page-btn" onclick="nextPage()">Siguiente <i class="fas fa-arrow-right"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Página 3 -->
+      <div class="page">
+        <div class="page-content">
+          <div class="header">
+            <h2>Nuestro Futuro Juntos</h2>
+            <div class="decoration">
+              <i class="fas fa-heart heart"></i>
+              <i class="fas fa-heart heart"></i>
+              <i class="fas fa-heart heart"></i>
+            </div>
+          </div>
+          <div class="photo-section">
+            <div class="photo-frame">
+              <img src="https://placehold.co/300x300/aed6f1/ffffff?text=Un futuro" alt="un futuro" />
+            </div>
+            <div class="photo-frame">
+              <img src="https://placehold.co/300x300/f9e79f/ffffff?text=Pendiente" alt="pendiente" />
+            </div>
+            <div class="photo-frame">
+              <img src="https://placehold.co/300x300/d5a6bd/ffffff?text= Por ser vivido" alt="por ser escrito" />
+            </div>
+            <div class="photo-frame">
+              <img src="https://placehold.co/300x300/abebc6/ffffff?text=Amor+Eterno" alt=" y vivido" />
+            </div>
+          </div>
+          <div class="message-box">
+            <p>✨ “Hay ausencias que no duelen, sino que esperan. Como un capítulo en blanco que aguarda las letras correctas, como un abrazo que aún no se ha dado, pero ya existe en la promesa. Somos ese faltante que se guarda en silencio, ese futuro pendiente que late en el tiempo, aguardando el momento en que lo inconcluso se vuelva destino.”</p>
+          </div>
+          <div class="page-nav">
+            <button class="page-btn" onclick="prevPage()"><i class="fas fa-arrow-left"></i> Anterior</button>
+            <div class="page-number">Página 3</div>
+            <button class="page-btn" onclick="closeBook()">Cerrar Libro <i class="fas fa-times"></i></button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let currentPage = 0;
+    const pages = document.querySelectorAll('.page');
+    const book = document.querySelector('.book');
+
+    function updatePages() {
+      pages.forEach((page, index) => {
+        if (index < currentPage) {
+          page.classList.remove('active');
+          page.classList.add('flipped');
+        } else if (index === currentPage) {
+          page.classList.add('active');
+          page.classList.remove('flipped');
+        } else {
+          page.classList.remove('active');
+          page.classList.remove('flipped');
+        }
+      });
+    }
+
+    function nextPage() {
+      if (currentPage < pages.length - 1) {
+        currentPage++;
+        updatePages();
+      }
+    }
+
+    function prevPage() {
+      if (currentPage > 0) {
+        currentPage--;
+        updatePages();
+      }
+    }
+
+    function openBook() {
+      currentPage = 1;
+      updatePages();
+    }
+
+    function closeBook() {
+      currentPage = 0;
+      updatePages();
+    }
+
+    // Soporte para gestos táctiles en móviles
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    document.addEventListener('touchstart', e => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, false);
+
+    document.addEventListener('touchend', e => {
+      touchEndX = e.changedTouches[0].screenX;
+      handleSwipe();
+    }, false);
+
+    function handleSwipe() {
+      const swipeThreshold = 50; // Mínimo de píxeles para considerar un swipe
+      const diff = touchStartX - touchEndX;
+
+      if (Math.abs(diff) > swipeThreshold) {
+        if (diff > 0) {
+          nextPage();
+        } else {
+          prevPage();
+        }
+      }
+    }
+
+    // Inicializar
+    updatePages();
+  </script>
+</body>
+</html>
